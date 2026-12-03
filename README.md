@@ -1,6 +1,13 @@
 # SwingCalc
 
-Calculadora de riesgo para swing trading con cuatro módulos: Posición, Plan, Stop ATR y Esperanza. Los cálculos y los datos introducidos se quedan en el navegador. La PWA puede funcionar sin conexión una vez guardados los recursos en caché.
+Calculadora de riesgo para swing trading con seis módulos: Posición, Plan, Stop ATR, ICV, Esperanza y Vigilancia. Los cálculos y los datos introducidos se quedan en el navegador. La PWA puede funcionar sin conexión una vez guardados los recursos en caché.
+
+## ICV intradía
+
+ICV = 100 × mayor rango M15 / rango de sesión (máximo menos mínimo).
+Usa una misma sesión ordinaria cerrada, sin premarket ni aftermarket.
+Umbrales experimentales: menos del 20 % (baja), desde 20 hasta menos de 35 % (moderada), desde 35 hasta menos de 50 % (elevada), desde 50 hasta 100 % (muy elevada).
+No es una señal de compra o venta ni una estimación de probabilidad de éxito.
 
 ## Pruebas
 
