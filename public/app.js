@@ -1,6 +1,7 @@
 "use strict";
 
 const defaults = {
+  sessionHigh: "", sessionLow: "", maxM15Range: "",
   planEntry: "25", planAtr: "0,30", planMultiplier: "2", planSupport: "", supportMargin: "0,5",
   resistance: "", minimumRatio: "", planStop: "atr", planTarget: "3", atrChartUnit: "eur",
   capital: "10.000", cash: "10.000", risk: "0,75", entry: "25", stop: "24,35", target: "25,75",
@@ -15,7 +16,7 @@ try {
   for (const key of Object.keys(defaults)) {
     if (typeof saved?.values?.[key] === "string") values[key] = saved.values[key];
   }
-  if (["position", "plan", "atr", "expectancy", "watch"].includes(saved?.active)) active = saved.active;
+  if (["position", "plan", "atr", "icv", "expectancy", "watch"].includes(saved?.active)) active = saved.active;
 } catch {
   document.querySelector("#storage").textContent = "Guardado local no disponible";
 }
@@ -30,7 +31,25 @@ const percent = n => decimal.format(n) + " %";
 const ratio = n => decimal.format(n) + " : 1";
 const accountFields = [["capital","Capital operativo","€"],["cash","Liquidez disponible","€"],["risk","Riesgo máximo","%"]];
 const currencyFields = [["currency","Divisa"],["fx","Euros por unidad","€"]];
+const icvLabels = {
+  low: "Concentración baja", moderate: "Concentración moderada",
+  high: "Concentración elevada", "very-high": "Concentración muy elevada",
+};
 const modules = {
+  icv: {
+    title: "Concentración de volatilidad",
+    subtitle: "Evalúa la concentración del rango intradía en M15.",
+    groups: [["Sesión ordinaria", [
+      ["sessionHigh", "Máximo de sesión"], ["sessionLow", "Mínimo de sesión"],
+      ["maxM15Range", "Mayor rango M15"],
+    ]]],
+    resultTitle: "ICV intradía",
+    hero: ["icv", "Índice de concentración", percent],
+    metrics: [["sessionRange", "Rango de sesión", precise.format],
+      ["maxM15Range", "Mayor rango M15", precise.format],
+      ["level", "Clasificación", level => icvLabels[level]]],
+    note: "Usa velas M15 de una misma sesión ordinaria cerrada. Excluye premarket y aftermarket. Umbrales provisionales: 20, 35 y 50 %. No es una señal de entrada.",
+  },
   plan: {
     title:"Plan de operación", subtitle:"Calcula un stop candidato y compara objetivos para una compra.",
     groups:[
@@ -210,6 +229,17 @@ function update() {
         invalidate("support", "El soporte debe quedar por debajo de la entrada.");
       } else {
         message = result.supportMessage;
+      }
+    } else if (active === "icv") {
+      if (input.sessionHigh <= input.sessionLow) {
+        invalidate("sessionHigh", "El máximo debe ser superior al mínimo.");
+      } else {
+        result = SwingFinance.intradayICV(input);
+        if (!result) {
+          invalidate("maxM15Range", "El rango M15 debe ser positivo y no superar el rango de sesión.");
+        } else {
+          message = icvLabels[result.level];
+        }
       }
     } else if (input.averageWin + input.averageLoss === 0) {
       invalidate("averageWin", "Introduce un beneficio o una pérdida media superior a cero.");

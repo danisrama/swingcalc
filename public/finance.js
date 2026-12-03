@@ -117,7 +117,17 @@ const SwingFinance = (() => {
     };
   }
 
-  return { parse, position, atrStop, operationPlan, atrScenario, expectancy };
+  function intradayICV({ sessionHigh, sessionLow, maxM15Range }) {
+    if (![sessionHigh, sessionLow, maxM15Range].every(Number.isFinite)) return null;
+    if (sessionLow <= 0 || sessionHigh <= sessionLow || maxM15Range <= 0) return null;
+    const sessionRange = Number((sessionHigh - sessionLow).toPrecision(12));
+    if (maxM15Range > sessionRange) return null;
+    const icv = Number((100 * (maxM15Range / sessionRange)).toPrecision(12));
+    const level = icv < 20 ? "low" : icv < 35 ? "moderate" : icv < 50 ? "high" : "very-high";
+    return { icv, level, sessionRange, maxM15Range };
+  }
+
+  return { parse, position, atrStop, operationPlan, atrScenario, expectancy, intradayICV };
 })();
 
 if (typeof module !== "undefined") module.exports = SwingFinance;
