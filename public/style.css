@@ -114,3 +114,5 @@ dialog h2{font-size:1.2rem;margin-bottom:7px}
 .chart-threshold-note{color:var(--gold);font-size:.875rem;margin-top:8px}
 
 nav{grid-template-columns:repeat(auto-fit,minmax(85px,1fr))}.watch-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.watch-actions button,.watch-actions a{background:var(--panel);color:var(--gold);border:1px solid var(--edge);border-radius:6px;padding:10px;text-decoration:none}.watch-list{display:grid;gap:10px;margin-top:14px}.watch-list article{border:1px solid var(--edge);padding:12px;border-radius:8px}.watch-list p{overflow-wrap:anywhere}.watch-note{color:var(--muted);font-size:.85rem;margin:10px 0}
+nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:720px){nav{max-width:680px;grid-template-columns:repeat(6,minmax(0,1fr))}}
