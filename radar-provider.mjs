@@ -22,7 +22,7 @@ export async function radarRequest(request,env){
     return {bars,meta:{currency:result.meta?.currency,timezone:result.meta?.exchangeTimezoneName,quoteTime:result.meta?.regularMarketTime}};
   }
   try{
-    const [daily,hourly]=await Promise.all([chart("1d","6mo"),chart("1h","60d")]);
+    const [daily,hourly]=await Promise.all([chart("1d","6mo"),chart("1h","3mo")]);
     return json({symbol,source:"Yahoo Finance (no oficial)",daily:daily.bars,hourly:hourly.bars,...hourly.meta});
   }catch(e){return json({error:e.message||"Proveedor no disponible"},e.status===429?429:502);}
 }
