@@ -15,7 +15,7 @@ try {
   for (const key of Object.keys(defaults)) {
     if (typeof saved?.values?.[key] === "string") values[key] = saved.values[key];
   }
-  if (["position", "plan", "atr", "expectancy", "watch"].includes(saved?.active)) active = saved.active;
+  if (["position", "plan", "atr", "expectancy", "watch", "radar"].includes(saved?.active)) active = saved.active;
 } catch {
   document.querySelector("#storage").textContent = "Guardado local no disponible";
 }
@@ -94,6 +94,7 @@ function mount() {
   document.querySelectorAll("[data-tab]").forEach(button => {
     button.setAttribute("aria-pressed", String(button.dataset.tab === active));
   });
+  if (active === "radar") { SwingRadar.mount(document.querySelector("#workspace"), r => { Object.assign(values,{planEntry:transferPrice.format(r.price),planAtr:transferPrice.format(r.atr),planSupport:"",resistance:"",planStop:"atr",planTarget:"3",minimumRatio:"2",fx:r.currency===values.currency?values.fx:"",currency:r.currency}); active="plan"; save(); mount(); }); return; }
   if (active === "watch") { SwingWatch.mount(document.querySelector("#workspace"), (entry, stop, target, currency) => { Object.assign(values, {entry, stop, target, currency, fx: currency === values.currency ? values.fx : ""}); active = "position"; save(); mount(); }); return; }
   document.querySelector("#workspace").innerHTML =
     '<div class="intro"><h2>' + model.title + '</h2><p>' + model.subtitle + '</p></div>'
