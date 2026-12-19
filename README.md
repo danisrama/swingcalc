@@ -31,7 +31,7 @@ Pestaña Radar: 30 acciones europeas y 30 estadounidenses, escaneo manual o repe
 
 ### Activación
 
-En el proyecto existente de Cloudflare Workers & Pages, Settings → Variables and Secrets (Variables and Secrets / Environment variables según tipo de proyecto), crea un **secret** llamado RADAR_TOKEN con una clave aleatoria de al menos 24 caracteres (no ponerla en GitHub ni compartirla). En Pages aplica a producción y, si quieres probar allí, también a Preview. Despliega de nuevo. Para Worker con Wrangler: `npx wrangler secret put RADAR_TOKEN` y `npx wrangler deploy`. En local, usa `.dev.vars` fuera del control de versiones; para Pages `npx wrangler pages dev public`.
+En el proyecto existente de Cloudflare Workers & Pages, Settings → Variables and Secrets (Variables and Secrets / Environment variables según tipo de proyecto), crea un **secret** llamado RADAR_TOKEN con una clave aleatoria de al menos 20 caracteres (no ponerla en GitHub ni compartirla). En Pages aplica a producción y, si quieres probar allí, también a Preview. Despliega de nuevo. Para Worker con Wrangler: `npx wrangler secret put RADAR_TOKEN` y `npx wrangler deploy`. En local, usa `.dev.vars` fuera del control de versiones; para Pages `npx wrangler pages dev public`.
 
 En Safari abre Radar, introduce la misma clave y pulsa Escanear. La clave se conserva solo en sessionStorage; la calculadora funciona sin conexión como antes. Si ves HTTP 401 revisa la clave; 503 indica secreto ausente; 429 significa que el proveedor limita solicitudes. Si el proveedor falla, no se inventan datos. No hay suscripción obligatoria, pero se aplican los límites del plan de Cloudflare y del proveedor. No uses el endpoint para redistribuir datos.
 

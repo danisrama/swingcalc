@@ -4,7 +4,7 @@ const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers}
 export async function radarRequest(request,env){
   if(request.method!=="GET")return json({error:"Método no permitido"},405);
   const token=env.RADAR_TOKEN;
-  if(typeof token!=="string"||token.length<24)return json({error:"Radar no configurado: añade el secreto RADAR_TOKEN en Cloudflare (mínimo 24 caracteres)."},503);
+  if(typeof token!=="string"||token.length<20)return json({error:"Radar no configurado: añade el secreto RADAR_TOKEN en Cloudflare (mínimo 20 caracteres)."},503);
   if(request.headers.get("Authorization")!=="Bearer "+token)return json({error:"Clave de radar incorrecta."},401);
   const symbol=new URL(request.url).searchParams.get("symbol")||"";
   if(!/^[A-Z0-9][A-Z0-9.-]{0,15}$/.test(symbol))return json({error:"Símbolo inválido."},400);
