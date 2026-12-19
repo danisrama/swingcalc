@@ -106,3 +106,28 @@ test("ATR chart sizes every scenario independently and shows stop losses below z
   assert.equal(atrScenario({ ...input, cash: 50 }, 0.3).shares, 2);
   assert.equal(atrScenario(input, 12.5), null);
 });
+
+const { intradayICV } = require("./public/finance.js");
+
+test("ICV calculation and scale invariance", () => {
+  const result = intradayICV({ sessionHigh: 175, sessionLow: 160, maxM15Range: 6 });
+  assert.deepEqual(result, { icv: 40, level: "high", sessionRange: 15, maxM15Range: 6 });
+  assert.equal(intradayICV({ sessionHigh: 1750, sessionLow: 1600, maxM15Range: 60 }).icv, 40);
+});
+
+test("ICV provisional thresholds and decimal precision", () => {
+  for (const [range, level] of [[1,"low"],[19.99,"low"],[20,"moderate"],[34.99,"moderate"],[35,"high"],[49.99,"high"],[50,"very-high"],[100,"very-high"]]) {
+    const result = intradayICV({ sessionHigh: 200, sessionLow: 100, maxM15Range: range });
+    close(result.icv, range);
+    assert.equal(result.level, level);
+  }
+  assert.equal(intradayICV({ sessionHigh: 25.3, sessionLow: 25.1, maxM15Range: .07 }).level, "high");
+  assert.equal(intradayICV({ sessionHigh: 25.3, sessionLow: 25.1, maxM15Range: .2 }).icv, 100);
+});
+
+test("ICV rejects inconsistent or missing data", () => {
+  const base = { sessionHigh: 175, sessionLow: 160, maxM15Range: 6 };
+  for (const invalid of [{sessionHigh:160},{sessionHigh:150},{sessionLow:0},{maxM15Range:0},{maxM15Range:-1},{maxM15Range:16},{maxM15Range:NaN},{maxM15Range:Infinity},{maxM15Range:undefined},{maxM15Range:"6"}]) {
+    assert.equal(intradayICV({ ...base, ...invalid }), null);
+  }
+});
